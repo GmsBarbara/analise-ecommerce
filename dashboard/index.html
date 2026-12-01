@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="Análise de 96 mil entregas do e-commerce brasileiro: atrasos, prazos por estado e o efeito na nota do cliente. Pipeline em PHP + SQL."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Entregas no e-commerce brasileiro</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <h1>O que o atraso custa no e-commerce brasileiro</h1>
+        <p class="lead">
+          Pedidos entregues pela Olist de <span id="periodo">2016 a 2018</span>, um marketplace que conecta pequenos
+          vendedores a grandes lojas online. Os números vêm de consultas SQL rodadas por um pipeline em PHP.
+        </p>
+        <nav class="links" aria-label="Projeto">
+          <a data-repo="" href="https://github.com/GmsBarbara/analise-ecommerce">Código no GitHub</a>
+          <a data-repo="/blob/main/notebooks/analise_exploratoria.ipynb" href="#">Análise estatística (notebook)</a>
+          <a data-repo="/tree/main/sql/queries" href="#">Consultas SQL</a>
+        </nav>
+      </header>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section class="kpis" aria-label="Resumo">
+        <div class="kpi">
+          <p class="kpi-label">Pedidos entregues</p>
+          <p class="kpi-value" id="kpi-pedidos">–</p>
+          <p class="kpi-note" id="kpi-faturamento"></p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-label">Prazo real, em média</p>
+          <p class="kpi-value" id="kpi-prazo">–</p>
+          <p class="kpi-note" id="kpi-prometido"></p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-label">Pedidos atrasados</p>
+          <p class="kpi-value" id="kpi-atraso">–</p>
+          <p class="kpi-note" id="kpi-atraso-nota"></p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-label">Nota média</p>
+          <p class="kpi-value" id="kpi-nota">–</p>
+          <p class="kpi-note" id="kpi-nota-nota"></p>
+        </div>
+      </section>
+
+      <section class="card wide" aria-labelledby="t-lateness">
+        <h2 id="t-lateness">Atrasou, a nota despenca</h2>
+        <p class="card-lead" id="lateness-lead"></p>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background: #2f6db3"></i>Antes ou no dia prometido</span>
+          <span><i style="background: #8f2a4b"></i>Depois do prometido</span>
+        </div>
+        <div class="chart-box" id="chart-lateness"></div>
+        <p class="axis-note">Nota média (1 a 5) por quantos dias a entrega chegou antes (−) ou depois (+) da data prometida.</p>
+        <div id="table-lateness"></div>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="t-stages">
+          <h2 id="t-stages">O atraso nasce no transporte</h2>
+          <p class="card-lead" id="stages-lead"></p>
+          <div class="legend" aria-hidden="true">
+            <span><i style="background: #cfcfcf"></i>Aprovação do pagamento</span>
+            <span><i style="background: #9a9a9a"></i>Vendedor até postar</span>
+            <span><i style="background: #8f2a4b"></i>Transporte</span>
+          </div>
+          <div class="chart-box" id="chart-stages"></div>
+          <p class="axis-note">Dias em média, da compra à entrega.</p>
+          <div id="table-stages"></div>
+        </section>
+
+        <section class="card" aria-labelledby="t-rhythm">
+          <h2 id="t-rhythm">Quando as pessoas compram</h2>
+          <p class="card-lead">
+            Segunda-feira é o dia com mais compras, e o movimento cai ao longo da semana até o sábado. Três em cada
+            quatro pedidos acontecem entre 10h e 22h.
+          </p>
+          <div class="chart-box" id="chart-rhythm"></div>
+          <div id="table-rhythm"></div>
+        </section>
+      </div>
+
+      <section class="card wide" aria-labelledby="t-states">
+        <h2 id="t-states">A distância pesa no prazo</h2>
+        <p class="card-lead" id="states-lead"></p>
+        <div class="chart-box" id="chart-states"></div>
+        <p class="axis-note">Mediana de dias entre a compra e a entrega, por estado de quem comprou.</p>
+        <div id="table-states"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="t-monthly">
+        <h2 id="t-monthly">Mês a mês</h2>
+        <p class="card-lead">
+          O volume cresceu ao longo de 2017 e se manteve em 2018. Os atrasos subiram no pico da Black Friday, em novembro
+          de 2017, e passaram de 14% em fevereiro e março de 2018.
+        </p>
+        <div class="grid inner">
+          <div>
+            <h3>Pedidos entregues por mês da compra</h3>
+            <div class="chart-box" id="chart-orders"></div>
+          </div>
+          <div>
+            <h3>Pedidos atrasados</h3>
+            <div class="chart-box" id="chart-late"></div>
+          </div>
+        </div>
+        <div id="table-monthly"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="t-categories">
+        <h2 id="t-categories">Categorias que mais faturam</h2>
+        <p class="card-lead">
+          Faturamento dos itens entregues. Um pedido com produtos de categorias diferentes conta em cada uma.
+        </p>
+        <div class="table-scroll">
+          <table class="categories">
+            <thead>
+              <tr>
+                <th scope="col">Categoria</th>
+                <th scope="col">Faturamento</th>
+                <th scope="col">Pedidos</th>
+                <th scope="col">Nota</th>
+                <th scope="col">Atrasados</th>
+              </tr>
+            </thead>
+            <tbody id="categories-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <h2>Como foi feito</h2>
+        <ol>
+          <li>
+            Um pipeline em <strong>PHP 8.3</strong> lê os CSVs compactados, converte os tipos e carrega tudo num banco
+            <strong>SQLite</strong>.
+          </li>
+          <li>
+            As análises são <strong>consultas SQL</strong> com CTEs e funções de janela (a mediana por estado, por
+            exemplo). O resultado vira o JSON que este painel lê.
+          </li>
+          <li>
+            Um notebook em <strong>Python</strong> (pandas e SciPy) testa as conclusões com estatística: Mann-Whitney
+            para a nota, bootstrap para o intervalo de confiança e qui-quadrado para as vendas entre estados.
+          </li>
+        </ol>
+        <p class="source">
+          Dados: <a id="source" href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a>,
+          licença CC BY-NC-SA 4.0. São dados reais e anonimizados de 2016 a 2018. Um pedido conta como atrasado quando chega
+          depois do dia prometido; entregar no próprio dia conta como no prazo.
+        </p>
+        <p class="author">Feito por <a href="https://gmsbarbara.github.io">Barbara Gomes</a>.</p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
