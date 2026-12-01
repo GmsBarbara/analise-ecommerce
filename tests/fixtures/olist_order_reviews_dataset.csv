@@ -1,0 +1,6 @@
+"review_id","order_id","review_score","review_comment_title","review_comment_message","review_creation_date","review_answer_timestamp"
+"r1","o1",5,,"Chegou rápido, recomendo, tudo certo","2018-01-09 00:00:00","2018-01-10 10:00:00"
+"r1","o1",5,,"Chegou rápido, recomendo, tudo certo","2018-01-09 00:00:00","2018-01-10 10:00:00"
+"r2","o2",1,"Atrasou","Prometeram dia 20
+e chegou só dia 25","2018-02-26 00:00:00","2018-02-27 08:00:00"
+"r3","o3",3,,,"2018-03-26 00:00:00",
