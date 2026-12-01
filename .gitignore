@@ -1,0 +1,9 @@
+/vendor/
+/build/
+.phpunit.cache/
+.phpunit.result.cache
+dashboard/node_modules/
+dashboard/dist/
+dashboard/public/data/
+notebooks/.ipynb_checkpoints/
+__pycache__/

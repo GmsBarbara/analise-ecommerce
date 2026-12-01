@@ -1,0 +1,39 @@
+{
+    "name": "gmsbarbara/analise-ecommerce",
+    "description": "Pipeline em PHP + SQL que analisa entregas, atrasos e avaliações do e-commerce brasileiro (dataset público da Olist).",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Barbara Gomes",
+            "email": "barbara.gogomezxv@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "ext-pdo_sqlite": "*",
+        "ext-zlib": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2",
+        "phpunit/phpunit": "^12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "build": "php bin/build",
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
