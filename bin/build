@@ -1,0 +1,40 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Database;
+use App\Importer;
+use App\QueryRunner;
+use App\Report;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$root = dirname(__DIR__);
+$options = getopt('', ['data::', 'db::', 'out::']);
+$dataDir = is_string($options['data'] ?? null) ? $options['data'] : "{$root}/data/raw";
+$dbPath = is_string($options['db'] ?? null) ? $options['db'] : "{$root}/build/olist.sqlite";
+$outFile = is_string($options['out'] ?? null) ? $options['out'] : "{$root}/dashboard/public/data/report.json";
+
+$started = hrtime(true);
+@mkdir(dirname($dbPath), recursive: true);
+@mkdir(dirname($outFile), recursive: true);
+
+$pdo = Database::create($dbPath, "{$root}/sql");
+echo "Importando {$dataDir}\n";
+(new Importer($pdo))->importAll($dataDir, static function (string $table, int $rows, float $seconds): void {
+    printf("  %-12s %8s linhas  %5.1fs\n", $table, number_format($rows, 0, ',', '.'), $seconds);
+});
+
+$report = (new Report(new QueryRunner($pdo, "{$root}/sql/queries")))->build();
+file_put_contents($outFile, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
+
+$kpis = $report['kpis'];
+printf(
+    "\n%s pedidos entregues · prazo médio %s dias · %s%% atrasados · nota média %s\n",
+    number_format((int) $kpis['orders'], 0, ',', '.'),
+    $kpis['average_delivery_days'],
+    $kpis['late_rate'],
+    $kpis['average_review'],
+);
+printf("Relatório em %s (%.1fs)\n", $outFile, (hrtime(true) - $started) / 1e9);
